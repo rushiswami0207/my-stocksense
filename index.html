@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockSense – Smart stock for small shops</title>
+<meta name="description" content="StockSense helps small shops never run out of what sells and never overstock what doesn't.">
+<style>
+:root{--bg:#f6f3ff;--card:#fff;--tx:#1c1740;--mut:#6a6590;--ink:#5b3df5;--gold:#ffb300;--bd:#e4def7;--red:#e5384f;--amb:#c76b00;--grn:#0f9d63;--blu:#2470ff;--a1:#7c4dff;--a2:#00c9a7}
+@media(prefers-color-scheme:dark){:root{--bg:#120d2b;--card:#1d1642;--tx:#f1edff;--mut:#b2a9e0;--ink:#a794ff;--bd:#35295f;--red:#ff7b8f;--amb:#ffbe5c;--grn:#4be3a8;--blu:#7fb0ff}}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg) linear-gradient(180deg,rgba(124,77,255,.16),transparent 340px) no-repeat;color:var(--tx);font:16px/1.5 "Segoe UI",system-ui,sans-serif;padding-bottom:76px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+header{background:linear-gradient(120deg,#5b3df5,#b43cf0,#ff6a88,#b43cf0,#5b3df5);background-size:300% 100%;animation:flow 7s ease-in-out infinite alternate;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:4px solid var(--gold)}
+
+header h1{font-size:1.5rem}header small{display:block;opacity:.8;font-size:.8rem}
+main{max-width:1000px;margin:0 auto;padding:18px 16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:12px 2px;font:inherit;font-size:.82rem;cursor:pointer;border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--ink);font-weight:700;border-top-color:var(--gold)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:linear-gradient(120deg,#5b3df5,#b43cf0);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600}
+
+.btn.alt{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sm{padding:5px 10px;font-size:.85rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:16px}
+.grid .card{margin:0;color:#fff;border:0}.grid .card .k,.grid .card .v{color:inherit}.grid .card:nth-child(1){background:linear-gradient(135deg,#7c4dff,#b388ff)}.grid .card:nth-child(2){background:linear-gradient(135deg,#00b894,#00cec9)}.grid .card:nth-child(3){background:linear-gradient(135deg,#ff4d6d,#ff8a5c)}.grid .card:nth-child(4){background:linear-gradient(135deg,#ffb300,#ffd54f);color:#3a2600}.hero{display:flex;align-items:center;gap:18px;color:#fff;border:0;background:linear-gradient(120deg,#5b3df5,#b43cf0 60%,#ff6a88)}.hero h2{color:#fff}.hero svg{width:120px;flex:none}.hero p{margin:6px 0 0}.sb{height:6px;border-radius:4px;background:var(--bd);margin-top:5px;max-width:120px;overflow:hidden}.sb i{display:block;height:100%;border-radius:4px}.cc{display:inline-block;color:#fff;border-radius:6px;padding:0 8px;font-size:.75rem;font-weight:600}main>h2,.card h3{color:var(--ink)}
+.k{font-size:.85rem;color:var(--mut)}.v{font-family:Georgia,serif;font-size:1.8rem;color:var(--ink)}
+.tag{background:color-mix(in srgb,currentColor 14%,transparent);display:inline-block;border-radius:20px;padding:2px 10px;font-size:.78rem;font-weight:700;border:1.5px solid}
+.low{color:var(--red)}.slow{color:var(--amb)}.over{color:var(--blu)}.ok{color:var(--grn)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd)}
+th{font-size:.85rem;color:var(--mut)}
+tr.rowlow td:first-child{box-shadow:inset 4px 0 var(--red)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{background:var(--card);border:1.5px solid var(--bd);border-radius:8px;padding:8px 10px;min-width:0}
+label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:10px}
+label input,label select{display:block;width:100%;margin-top:3px}
+.form{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.err{color:var(--red);font-weight:600;margin:6px 0}
+.al{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+.ins{border-left:5px solid var(--gold)}
+svg{width:100%;height:auto;display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes sx{from{transform:scaleX(0)}}
+@keyframes ring{from{stroke-dasharray:0 327}}
+@keyframes flow{from{background-position:0 50%}to{background-position:100% 50%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(229,56,79,.55)}50%{box-shadow:0 0 0 8px rgba(229,56,79,0)}}
+@keyframes drift{to{transform:translate(70px,-60px) scale(1.2)}}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(720deg)}}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.3;pointer-events:none}
+body::before{width:300px;height:300px;background:#7c4dff;top:80px;left:-80px;animation:drift 14s ease-in-out infinite alternate}
+body::after{width:260px;height:260px;background:#ff6a88;bottom:60px;right:-60px;animation:drift 18s ease-in-out infinite alternate-reverse}
+#app>*{animation:up .5s backwards}
+.grid .card{animation:pop .55s backwards}.grid .card:nth-child(2){animation-delay:.1s}.grid .card:nth-child(3){animation-delay:.2s}.grid .card:nth-child(4){animation-delay:.3s}
+.card{transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(91,61,245,.2)}
+.btn{transition:transform .15s,filter .15s}.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.94)}
+.gb{transform-box:fill-box;transform-origin:bottom;animation:grow .7s ease-out backwards}
+.rg{animation:ring 1.3s ease-out backwards}
+.tag.low{animation:pulse 1.8s infinite}
+.nb{background:var(--red);color:#fff;border-radius:10px;font-size:.7rem;padding:0 6px;margin-left:2px;vertical-align:top;animation:pulse 1.8s infinite}
+.xp{height:12px;border-radius:8px;background:var(--bd);overflow:hidden;margin:8px 0}
+.xp i{display:block;height:100%;border-radius:8px;transform-origin:left;background:linear-gradient(90deg,#00c9a7,#7c4dff,#ff4d6d,#00c9a7);background-size:300% 100%;animation:sx 1s ease-out backwards,flow 3s linear infinite alternate}
+.bdg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.b{border-radius:20px;padding:3px 12px;font-size:.82rem;font-weight:600;background:var(--bd);color:var(--mut);filter:grayscale(1);opacity:.7}
+.b.on{background:linear-gradient(120deg,#ffb300,#ff6a88);color:#fff;filter:none;opacity:1;animation:pop .6s backwards}
+.cf{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;z-index:20;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>StockSense</h1><small>Never run out of what sells. Never overstock what doesn't.</small></div><button class="btn alt sm" style="color:#fff;border-color:#fff" onclick="reset()">Reset demo data</button></header>
+<main id="app"></main>
+<nav id="tabs" aria-label="Main"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const KEY='stocksense.v2',DAY=864e5;
+const t0f=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s).replace(/[<>]/g,'').trim().slice(0,40);
+const R=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function seed(){let x=11;const r=()=>(x=x*16807%2147483647)/2147483647;
+const L=[['Basmati Rice 1kg','Grocery',95,78,14,20,4],['Toor Dal 1kg','Grocery',140,118,60,25,3],['Sunflower Oil 1L','Grocery',150,128,9,15,3],['Milk 500ml','Dairy',29,26,12,30,14],['Paneer 200g','Dairy',85,70,18,8,2],['Biscuit Packet','Snacks',10,8,150,60,12],['Potato Chips','Snacks',20,16,70,30,6],['Instant Noodles','Snacks',14,12,35,40,8],['Tea 250g','Beverages',135,112,40,15,2],['Cold Drink 600ml','Beverages',40,33,55,24,5],['Bath Soap','Personal Care',45,36,48,20,2],['Toothpaste','Personal Care',95,78,30,12,2],['Hair Oil','Personal Care',110,90,35,8,1,22],['Detergent 1kg','Household',130,108,26,10,1.5],['Dish Wash Gel','Household',99,80,45,10,1,20],['Candles Pack','Household',30,22,90,10,1,25],['Chart Paper','Stationery',12,8,200,30,1],['Blue Pen','Stationery',10,6,12,20,4],['Notebook','Stationery',50,36,80,25,3]];
+const p=L.map((a,i)=>({id:i+1,name:a[0],cat:a[1],price:a[2],cost:a[3],qty:a[4],reorder:a[5]})),s=[],t0=t0f();
+L.forEach((a,i)=>{for(let d=29;d>=0;d--){if(a[7]&&d<a[7])continue;const q=Math.round(a[6]*(.4+r()*1.2));if(q>0)s.push({t:t0-d*DAY,pid:i+1,q,pr:a[2],c:a[3]})}});
+return{p,s,n:L.length+1}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.p)&&Array.isArray(j.s))return j}catch(e){}return seed()}
+let S=load(),view='dash',edit=null,q='',flt='all',srt='name',sure=null,rng='30',errs='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const G=()=>S.g||(S.g={xp:0,streak:0,last:0,n:0});
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function boom(n){if(calm())return;const C=['#7c4dff','#00c9a7','#ffb300','#ff4d6d','#2470ff'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.cssText='left:'+Math.random()*100+'vw;background:'+C[i%5]+';--dx:'+(Math.random()*160-80)+'px;animation-duration:'+(1.2+Math.random()*1.2)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function award(x,m){const g=G(),t=t0f(),a=Math.floor(g.xp/100);if(g.last!==t){g.streak=g.last===t-DAY?g.streak+1:1;g.last=t}g.xp+=x;g.n++;const up=Math.floor(g.xp/100)>a;toast(m+'  +'+x+' XP'+(up?'  Level up!':''));boom(up?100:35)}
+function cnt(){if(calm())return;document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,r=e.dataset.r,t=performance.now(),f=now=>{const k=Math.min(1,(now-t)/900),v=n*(1-Math.pow(1-k,3));e.textContent=r?R(v):Math.round(v);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2200)}
+function reset(){S=seed();save();edit=null;toast('Demo data restored');go(view)}
+function st(p){const t0=t0f();let sold=0,last=0;for(const x of S.s)if(x.pid===p.id){if(x.t>t0-30*DAY)sold+=x.q;if(x.t>last)last=x.t}
+const avg=sold/30,left=avg>0?p.qty/avg:Infinity,idle=last?Math.floor((t0-last)/DAY):99;
+let tag='ok';if(p.qty<=p.reorder)tag='low';else if(idle>=14)tag='slow';else if(left>90)tag='over';
+return{sold,avg,left,idle,tag,sug:Math.max(0,Math.ceil(avg*15)-p.qty)}}
+const TXT={low:'Low stock',slow:'Slow moving',over:'Overstocked',ok:'Healthy'};
+const catc=c=>{let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))%360;return 'hsl('+h+' 65% 42%)'};
+const tg=t=>`<span class="tag ${t}">${TXT[t]}</span>`;
+const dl=l=>l===Infinity?'–':l>999?'999+':l.toFixed(1)+' days';
+const tabs=[['dash','Dashboard','📊'],['inv','Inventory','📦'],['sell','Sell','💰'],['alert','Alerts','🔔'],['rep','Reports','📈']];
+function go(v){view=v;const nl=S.p.filter(p=>st(p).tag==='low').length;document.getElementById('tabs').innerHTML=tabs.map(t=>`<button ${t[0]===v?'aria-current="page"':''} onclick="go('${t[0]}')">${t[2]}${t[0]==='alert'&&nl?'<b class="nb">'+nl+'</b>':''}<br>${t[1]}</button>`).join('');
+const A=document.getElementById('app');A.innerHTML={dash,inv,sell,alert:alrt,rep}[v]();if(v==='inv')rows();[...A.children].forEach((c,i)=>c.style.animationDelay=i*70+'ms');cnt();scrollTo(0,0)}
+function dash(){const t0=t0f(),P=S.p.map(p=>({p,s:st(p)}));
+const today=S.s.filter(x=>x.t===t0).reduce((a,x)=>a+x.q*x.pr,0),val=S.p.reduce((a,p)=>a+p.qty*p.cost,0);
+const low=P.filter(o=>o.s.tag==='low'),slow=P.filter(o=>o.s.tag==='slow');
+const days=[];for(let d=29;d>=0;d--){const t=t0-d*DAY;let r=0,pf=0;for(const x of S.s)if(x.t===t){r+=x.q*x.pr;pf+=x.q*(x.pr-x.c)}days.push({r,pf})}
+const mx=Math.max(1,...days.map(d=>d.r));
+const bars=days.map((d,i)=>{const h=d.r/mx*150,g=d.pf/mx*150;return `<rect x="${i*20+3}" y="${170-h}" width="14" height="${h}" rx="2" class="gb" style="animation-delay:${i*25}ms" fill="var(--a1)"/><rect x="${i*20+3}" y="${170-g}" width="14" height="${g}" rx="2" class="gb" style="animation-delay:${i*25+120}ms" fill="var(--a2)"/>`}).join('');
+const top=[...P].sort((a,b)=>b.s.sold-a.s.sold).slice(0,5);const ov=P.filter(o=>o.s.tag==='over').length,sc=Math.max(5,Math.min(100,100-low.length*8-slow.length*5-ov*2)),hm=sc>=80?'Your shop is in great shape. Keep restocking fast sellers.':sc>=55?'Good, but a few items need attention. Check Alerts.':'Several items need action today. Open Alerts to fix them.';const g=G(),lv=Math.floor(g.xp/100)+1,nm=['Rookie','Shopkeeper','Merchant','Business Pro','Retail Legend'][Math.min(4,lv-1)];
+const w=low[0]?`${esc(low[0].p.name)} has only ${dl(low[0].s.left)} of stock left. Reorder about ${low[0].s.sug} units.`:'All items are above their reorder level.';
+return `<div class="card hero"><svg viewBox="0 0 120 120" role="img" aria-label="Shop health score ${sc} out of 100"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/><circle class="rg" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${sc*3.267} 327" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">${sc}</text></svg><div><h2>Shop health score</h2><p>${hm}</p></div></div><div class="card"><b>Level ${lv}: ${nm}</b> <span class="k">${g.streak} day streak 🔥</span><div class="xp"><i style="width:${g.xp%100}%"></i></div><p class="k">${100-g.xp%100} XP to the next level. Record a sale for +10 XP, add a product for +20, restock for +15.</p><div class="bdg">${[['🥉','First action',g.n>=1],['🥈','5 actions',g.n>=5],['🔥','3 day streak',g.streak>=3],['💚','Health 80+',sc>=80],['👑','Level 3',lv>=3]].map(b=>`<span class="b ${b[2]?'on':''}">${b[0]} ${b[1]}</span>`).join('')}</div></div><div class="card ins"><h2>Today's advice</h2><p>${w} ${slow.length?`${slow.length} item(s) have not sold in 14+ days, so avoid buying more of them.`:''}</p></div>
+<div class="grid"><div class="card"><div class="k">Today's sales</div><div class="v" data-n="${today}" data-r="1">${R(today)}</div></div><div class="card"><div class="k">Stock value (at cost)</div><div class="v" data-n="${val}" data-r="1">${R(val)}</div></div><div class="card"><div class="k">Low stock items</div><div class="v" data-n="${low.length}">${low.length}</div></div><div class="card"><div class="k">Slow moving items</div><div class="v" data-n="${slow.length}">${slow.length}</div></div></div>
+<div class="card"><h3>Last 30 days: sales and profit</h3><p class="k">Purple bars are sales. Green bars are profit.</p><svg viewBox="0 0 600 175" role="img" aria-label="Bar chart of daily sales and profit for the last 30 days">${bars}</svg></div>
+<div class="card"><h3>Top 5 sellers (30 days)</h3>${top.map(o=>`<div class="al"><span>${esc(o.p.name)}</span><b>${o.s.sold} sold</b></div>`).join('')}</div>`}
+function inv(){return `<h2>Inventory</h2><div class="bar"><input id="q" type="search" placeholder="Search products" aria-label="Search products" value="${esc(q)}" oninput="q=this.value;rows()"><select aria-label="Filter" onchange="flt=this.value;rows()">${[['all','All'],['low','Low stock'],['slow','Slow moving'],['over','Overstocked'],['ok','Healthy']].map(o=>`<option value="${o[0]}" ${flt===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><select aria-label="Sort" onchange="srt=this.value;rows()">${[['name','Sort: Name'],['qty','Sort: Stock'],['left','Sort: Days left']].map(o=>`<option value="${o[0]}" ${srt===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><button class="btn" onclick="edit={};go('inv')">Add product</button></div>
+${edit?form():''}<div class="card wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Days left</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>`}
+function rows(){let L=S.p.map(p=>({p,s:st(p)})).filter(o=>o.p.name.toLowerCase().includes(q.toLowerCase())&&(flt==='all'||o.s.tag===flt));
+L.sort((a,b)=>srt==='name'?a.p.name.localeCompare(b.p.name):srt==='qty'?a.p.qty-b.p.qty:a.s.left-b.s.left);
+document.getElementById('tb').innerHTML=L.length?L.map(({p,s})=>`<tr class="${s.tag==='low'?'rowlow':''}"><td><b>${esc(p.name)}</b><br><span class="cc" style="background:${catc(p.cat)}">${esc(p.cat)}</span></td><td>${R(p.price)}</td><td>${p.qty} <span class="k">(reorder at ${p.reorder})</span><div class="sb"><i style="width:${Math.min(100,p.qty/Math.max(1,p.reorder*3)*100)}%;background:var(--${{low:'red',slow:'amb',over:'blu',ok:'grn'}[s.tag]})"></i></div></td><td>${dl(s.left)}</td><td>${tg(s.tag)}</td><td><button class="btn alt sm" onclick="edit=S.p.find(x=>x.id===${p.id});go('inv')">Edit</button> <button class="btn alt sm" onclick="del(${p.id})">${sure===p.id?'Tap again to delete':'Delete'}</button></td></tr>`).join(''):'<tr><td colspan="6">No products match. Clear the search or add a new product.</td></tr>'}
+function form(){const e=edit,f=(id,l,v,t='number')=>`<label>${l}<input id="${id}" type="${t}" ${t==='number'?'min="0" step="any"':'maxlength="40"'} value="${esc(v??'')}"></label>`;
+return `<div class="card"><h3>${e.id?'Edit product':'Add product'}</h3><div class="form">${f('f_n','Name',e.name,'text')}${f('f_c','Category',e.cat,'text')}${f('f_p','Selling price (₹)',e.price)}${f('f_o','Cost price (₹)',e.cost)}${f('f_q','Stock quantity',e.qty)}${f('f_r','Reorder level',e.reorder)}</div><div class="err" id="fe">${esc(errs)}</div><button class="btn" onclick="saveP()">Save product</button> <button class="btn alt" onclick="edit=null;errs='';go('inv')">Cancel</button></div>`}
+function saveP(){const g=i=>document.getElementById(i).value,n=clean(g('f_n')),c=clean(g('f_c'))||'General',nums=['f_p','f_o','f_q','f_r'].map(i=>g(i)===''?NaN:Number(g(i)));
+const bad=!n?'Enter a product name.':nums.some(v=>!isFinite(v)||v<0)?'Price, cost, stock and reorder level must be numbers of 0 or more.':!Number.isInteger(nums[2])||!Number.isInteger(nums[3])?'Stock and reorder level must be whole numbers.':nums[0]<nums[1]?'Selling price is below cost price. Check the numbers.':'';
+if(bad){errs=bad;document.getElementById('fe').textContent=bad;return}
+errs='';const o={name:n,cat:c,price:nums[0],cost:nums[1],qty:nums[2],reorder:nums[3]};
+const nw=!edit.id;if(nw)S.p.push({id:S.n++,...o});else Object.assign(edit,o);if(nw)award(20,'Product added');else toast('Product saved');save();edit=null;go('inv')}
+function del(id){if(sure!==id){sure=id;rows();return}S.p=S.p.filter(p=>p.id!==id);S.s=S.s.filter(x=>x.pid!==id);sure=null;save();toast('Product deleted');rows()}
+function sell(){const opts=S.p.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty} in stock)</option>`).join('');
+const rec=[...S.s].sort((a,b)=>b.t-a.t).slice(0,6).map(x=>{const p=S.p.find(p=>p.id===x.pid);return `<div class="al"><span>${p?esc(p.name):'Deleted item'} × ${x.q}</span><b>${R(x.q*x.pr)}</b></div>`}).join('');
+return `<h2>Record a sale</h2><div class="card"><label>Product<select id="s_p" onchange="prev()">${opts}</select></label><label>Quantity<input id="s_q" type="number" min="1" step="1" value="1" oninput="prev()"></label><p id="pv" class="k"></p><div class="err" id="se"></div><button class="btn" onclick="doSell()">Record sale</button></div><div class="card"><h3>Recent sales</h3>${rec||'<p>No sales yet.</p>'}</div>`}
+function prev(){const p=S.p.find(p=>p.id==document.getElementById('s_p').value),n=Number(document.getElementById('s_q').value);if(p&&n>0)document.getElementById('pv').textContent=`Total ${R(n*p.price)}, profit ${R(n*(p.price-p.cost))}`}
+function doSell(){const p=S.p.find(p=>p.id==document.getElementById('s_p').value),n=Number(document.getElementById('s_q').value),e=document.getElementById('se');
+if(!p){e.textContent='Add a product first.';return}if(!Number.isInteger(n)||n<1){e.textContent='Quantity must be a whole number of 1 or more.';return}
+if(n>p.qty){e.textContent=`Only ${p.qty} of ${p.name} in stock. Reduce the quantity.`;return}
+p.qty-=n;S.s.push({t:t0f(),pid:p.id,q:n,pr:p.price,c:p.cost});award(10,'Sale recorded');save();go('sell')}
+function alrt(){const P=S.p.map(p=>({p,s:st(p)})),sec=(t,title,note,fn)=>{const L=P.filter(o=>o.s.tag===t);return `<div class="card"><h3>${title} (${L.length})</h3><p class="k">${note}</p>${L.length?L.map(fn).join(''):'<p>Nothing here. Good.</p>'}</div>`};
+return `<h2>Alerts and reorder</h2>`+sec('low','Reorder now','Stock is at or below the reorder level. Suggested quantity covers about 15 days of sales.',o=>`<div class="al"><span><b>${esc(o.p.name)}</b><br><span class="k">${o.p.qty} left, about ${dl(o.s.left)}</span></span><span>Order ${o.s.sug||o.p.reorder} <button class="btn sm" onclick="restock(${o.p.id},${o.s.sug||o.p.reorder})">Mark restocked</button></span></div>`)+sec('slow','Slow moving','No sale for 14 days or more. Hold off on buying more.',o=>`<div class="al"><span><b>${esc(o.p.name)}</b></span><span class="k">${o.s.idle>=99?'Never sold':'Last sold '+o.s.idle+' days ago'}, ${o.p.qty} in stock</span></div>`)+sec('over','Overstocked','More than 90 days of stock at the current sales speed.',o=>`<div class="al"><span><b>${esc(o.p.name)}</b></span><span class="k">${o.p.qty} in stock, ${dl(o.s.left)} of sales</span></div>`)}
+function restock(id,n){const p=S.p.find(p=>p.id===id);p.qty+=n;award(15,'Restocked '+p.name);save();go('alert')}
+function rep(){const R0=rangeRows();const cat={};R0.forEach(r=>cat[r.cat]=(cat[r.cat]||0)+r.profit);
+return `<h2>Reports</h2><div class="bar"><select aria-label="Period" onchange="rng=this.value;go('rep')">${[['7','Last 7 days'],['30','Last 30 days'],['all','All time']].map(o=>`<option value="${o[0]}" ${rng===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><button class="btn" onclick="csv()">Download CSV</button></div>
+<div class="card"><h3>Profit by category</h3>${Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="al"><span>${esc(k)}</span><b>${R(v)}</b></div>`).join('')||'<p>No sales in this period.</p>'}</div>
+<div class="card wrap"><h3>Profit by product</h3><table><thead><tr><th>Product</th><th>Units</th><th>Sales</th><th>Profit</th></tr></thead><tbody>${R0.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.units}</td><td>${R(r.rev)}</td><td>${R(r.profit)}</td></tr>`).join('')}</tbody></table></div>`}
+function rangeRows(){const from=rng==='all'?0:t0f()-(Number(rng)-1)*DAY,m={};
+for(const x of S.s)if(x.t>=from){const p=S.p.find(p=>p.id===x.pid);if(!p)continue;const o=m[p.id]||(m[p.id]={name:p.name,cat:p.cat,units:0,rev:0,profit:0});o.units+=x.q;o.rev+=x.q*x.pr;o.profit+=x.q*(x.pr-x.c)}
+return Object.values(m).sort((a,b)=>b.profit-a.profit)}
+function csv(){const safe=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const t=['Product,Category,Units,Sales,Profit',...rangeRows().map(r=>[r.name,r.cat,r.units,r.rev,r.profit].map(safe).join(','))].join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='stocksense-report.csv';a.click();toast('Report downloaded')}
+go('dash');
+</script>
+</body>
+</html>
